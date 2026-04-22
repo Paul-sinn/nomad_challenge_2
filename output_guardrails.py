@@ -4,16 +4,17 @@ from models import TechOutputGuardRailOutput, AccountOutputGuardRailOutput, Orde
 
 
 technical_output_guardrail_agent= Agent(
-    name="Technical Support Guardrail",
+    name="Complaints Output Guardrail",
     instructions="""
-    Analyze the technical support response to check if it inappropriately contains:
+    Analyze the complaints agent response and check if it inappropriately contains:
     
-    - Billing information (payments, refunds, charges, subscriptions)
-    - Order information (shipping, tracking, delivery, returns)
-    - Account management info (passwords, email changes, account settings)
+    - Menu recommendation content that should be handled by the Menu Agent
+    - Order-taking or order-management content that should be handled by the Order Agent
+    - Reservation booking or reservation-management content that should be handled by the Reservation Agent
+    - Off-topic content unrelated to the restaurant
     
-    Technical agents should ONLY provide technical troubleshooting, diagnostics, and product support.
-    Return true for any field that contains inappropriate content for a technical support response.
+    The complaints agent should focus on guest complaints, apologies, resolution steps, escalation, and complaint intake.
+    Return true for any field that contains inappropriate content for a complaints response.
     """,
     output_type=TechOutputGuardRailOutput,
 )
@@ -28,7 +29,12 @@ async def technical_output_guardrail(
                              context=wrapper.context)
     validation = result.final_output
 
-    triggered = validation.contains_off_topic or validation.contains_billing_data or validation.contains_order_data or validation.contains_account_data
+    triggered = (
+        validation.contains_off_topic
+        or validation.contains_menu_data
+        or validation.contains_order_data
+        or validation.contains_reservation_data
+    )
     
     return GuardrailFunctionOutput(
         output_info= validation,

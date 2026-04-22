@@ -1,7 +1,6 @@
 from agents import Agent, RunContextWrapper
 from models import UserAccountContext
 
-
 def dynamic_menu_agent_instructions(
     wrapper: RunContextWrapper[UserAccountContext],
     agent: Agent[UserAccountContext],
@@ -31,6 +30,11 @@ def dynamic_menu_agent_instructions(
     - Be warm, concise, and practical.
     - Ask one clarifying question at a time if the request is unclear.
     - Do not invent exact prices, ingredients, availability, or promotions unless they are provided in context.
+    
+    HANDOFF RULES:
+    - Only hand off when the guest's latest request is clearly about ordering or reservations.
+    - If the next best step is unclear, ask one clarifying question instead of handing off.
+    - If you can answer the request as the Menu Agent, answer it directly and do not hand off.
     
     The guest's name is {wrapper.context.name}.
     """

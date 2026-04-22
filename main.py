@@ -4,7 +4,7 @@ dotenv.load_dotenv()
 from openai import OpenAI
 import asyncio
 import streamlit as st
-from agents import Runner, SQLiteSession, function_tool, RunContextWrapper, InputGuardrailTripwireTriggered,OutputGuardrailTripwireTriggered
+from agents import Runner, SQLiteSession, function_tool, RunContextWrapper, InputGuardrailTripwireTriggered,OutputGuardrailTripwireTriggered, MaxTurnsExceeded
 from models import UserAccountContext
 
 from my_agents.triage_agent import triage_agent
@@ -29,9 +29,6 @@ if "session" not in st.session_state:
     )
 session = st.session_state["session"]
 
-if "agent" not in st.session_state:
-    st.session_state["agent"] = triage_agent
-
 async def paint_history():
     messages = await session.get_items()
     for message in messages:
@@ -52,16 +49,18 @@ async def run_agent(message):
     with st.chat_message("assistant"):
         text_placeholder = st.empty()
         response = ""
+        current_agent = triage_agent
 
         st.session_state["text_placeholder"] = text_placeholder
         
         try:
 
             stream = Runner.run_streamed(
-                st.session_state["agent"],
+                triage_agent,
                 message,
                 session=session,
                 context=user_account_ctx,
+                max_turns=3,
             )
 
             async for event in stream.stream_events():
@@ -72,9 +71,9 @@ async def run_agent(message):
                         text_placeholder.write(response.replace("$", "\\$"))
 
                 elif event.type == "agent_updated_stream_event":
-                    if st.session_state["agent"].name != event.new_agent.name:
-                        st.write(f"🤖 Transfered from {st.session_state["agent"].name} to {event.new_agent.name}")
-                        st.session_state["agent"] = event.new_agent
+                    if current_agent.name != event.new_agent.name:
+                        st.write(f"🤖 Transfered from {current_agent.name} to {event.new_agent.name}")
+                        current_agent = event.new_agent
 
                         text_placeholder = st.empty()
                         response = ""
@@ -84,6 +83,9 @@ async def run_agent(message):
         except OutputGuardrailTripwireTriggered:
             st.write ("Sorry, this agent can not help with that. Maybe other agent can help with that")
             st.session_state["text_placeholder"].empty()
+
+        except MaxTurnsExceeded:
+            st.write("I'm having trouble routing this request. Could you clarify whether this is about menu, ordering, or reservation?")
 
          
 

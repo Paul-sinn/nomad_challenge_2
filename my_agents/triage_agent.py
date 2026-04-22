@@ -6,6 +6,7 @@ from agents.extensions import handoff_filters
 from my_agents.menu_agent import menu_agent
 from my_agents.order_agent import order_agent
 from my_agents.reservation_agent import reservation_agent
+from my_agents.complaints_agent import complaints_agent
 
 
 
@@ -16,6 +17,7 @@ input_guardrail_agent = Agent(
     """,
     output_type=InputGuardRailOutput,
 )
+
 @input_guardrail
 async def off_topic_guardrail(
     wrapper: RunContextWrapper[UserAccountContext],
@@ -107,7 +109,40 @@ def make_handoff(agent):
             input_type=HandoffData,
             input_filter = handoff_filters.remove_all_tools
 )
-    
+
+menu_agent.input_guardrails = [off_topic_guardrail]
+menu_agent.handoffs = [
+    make_handoff(order_agent),
+    make_handoff(reservation_agent),
+    make_handoff(complaints_agent)
+]
+
+order_agent.input_guardrails = [off_topic_guardrail]
+order_agent.handoffs = [
+    make_handoff(menu_agent),
+    make_handoff(reservation_agent),
+    make_handoff(complaints_agent)
+
+]
+
+reservation_agent.input_guardrails = [off_topic_guardrail]
+reservation_agent.handoffs = [
+    make_handoff(menu_agent),
+    make_handoff(order_agent),
+    make_handoff(complaints_agent)
+
+]
+
+complaints_agent.input_guardrails = [off_topic_guardrail]
+complaints_agent.handoffs = [
+    make_handoff(menu_agent),
+    make_handoff(order_agent),
+    make_handoff(reservation_agent)
+]
+
+
+
+
 triage_agent= Agent(
     name="Triage Agent",
     instructions=dynamic_triage_instructions,

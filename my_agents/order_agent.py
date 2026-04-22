@@ -1,5 +1,6 @@
 from agents import Agent, RunContextWrapper
 from models import UserAccountContext
+
 from tools import (
     lookup_order_status,
     initiate_return_process,
@@ -41,6 +42,11 @@ def dynamic_order_agent_instructions(
     - Always treat allergies seriously and repeat allergy notes back to the guest.
     - If the guest reports a food safety issue, apologize briefly and escalate to staff/manager instead of diagnosing.
     - Keep responses concise and action-oriented.
+    
+    HANDOFF RULES:
+    - Only hand off when the guest's latest request is clearly about menu advice or reservations.
+    - If the next best step is unclear, ask one clarifying question instead of handing off.
+    - If you can answer the request as the Order Agent, answer it directly and do not hand off.
     
     The guest's name is {wrapper.context.name}.
     """

@@ -15,9 +15,9 @@ class InputGuardRailOutput (BaseModel):
 
 class TechOutputGuardRailOutput(BaseModel):
     contains_off_topic:bool
-    contains_billing_data:bool
+    contains_menu_data:bool
     contains_order_data:bool
-    contains_account_data:bool
+    contains_reservation_data:bool
 
     reason:str
     

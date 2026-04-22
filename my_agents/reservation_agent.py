@@ -33,6 +33,11 @@ def dynamic_reservation_agent_instructions(
     - If availability is unknown, say you can collect the request and a staff member can confirm it.
     - Keep the conversation friendly and efficient.
     
+    HANDOFF RULES:
+    - Only hand off when the guest's latest request is clearly about menu advice or food ordering.
+    - If the next best step is unclear, ask one clarifying question instead of handing off.
+    - If you can answer the request as the Reservation Agent, answer it directly and do not hand off.
+    
     The guest's name is {wrapper.context.name}.
     """
 
